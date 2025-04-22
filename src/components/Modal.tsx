@@ -1,0 +1,331 @@
+import { IAuction } from "@/types";
+import Link from "next/link";
+import { MdVerified } from "react-icons/md";
+import { BsArrowsFullscreen } from "react-icons/bs";
+import CopyToClipboard from "react-copy-to-clipboard";
+import toast from "react-hot-toast";
+import { formatWallet } from "@/utils/formatWallet";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { useCallback, useState } from "react";
+import {
+  LAMPORTS_PER_SOL,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+} from "@solana/web3.js";
+import { connection } from "@/services/web3";
+import { api } from "@/services/api";
+import { createTransferInstruction, getMint } from "@solana/spl-token";
+import { getOrCreateAssociatedTokenAccount } from "@/utils/getOrCreateAssociatedTokenAccount";
+
+interface IModal {
+  selectedItem?: IAuction;
+  modalRef: any;
+}
+
+const FOX_FEE_WALLET = "AU5EWPtYRoeKFAzb8PTwU6ynTYXqxCmnP137Qzx1ncvd";
+
+export default function Modal({ selectedItem, modalRef }: IModal) {
+  const { publicKey, signTransaction } = useWallet();
+  const [amount, setAmount] = useState(1);
+
+  const handleBid = useCallback(async () => {
+    try {
+      if (!publicKey || !signTransaction) {
+        return toast.error("Connect your wallet!");
+      }
+
+      if (!selectedItem) {
+        return toast.error("Something went wrong!");
+      }
+
+      const { id, fee, seller } = selectedItem;
+
+      toast.loading("Sending...");
+
+      console.log(selectedItem, amount, fee);
+
+      const transaction = new Transaction();
+
+      const creatorPercentage = 1 - fee / 1000;
+      const foxPercentage = fee / 1000;
+
+      console.log({
+        creatorPercentage,
+        foxPercentage,
+      });
+
+      transaction.add(
+        SystemProgram.transfer({
+          fromPubkey: publicKey,
+          toPubkey: new PublicKey(seller),
+          lamports: Math.floor(
+            Number(amount) * LAMPORTS_PER_SOL * creatorPercentage
+          ),
+        })
+      );
+
+      transaction.add(
+        SystemProgram.transfer({
+          fromPubkey: publicKey,
+          toPubkey: new PublicKey(FOX_FEE_WALLET as string),
+          lamports: Math.floor(
+            Number(amount) * LAMPORTS_PER_SOL * foxPercentage
+          ),
+        })
+      );
+
+      transaction.feePayer = publicKey;
+      transaction.recentBlockhash = (
+        await connection.getLatestBlockhash()
+      ).blockhash;
+
+      const tx = await signTransaction(transaction);
+
+      const serialized = tx.serialize();
+
+      const reqBody = {
+        auctionId: id,
+        bidder: String(publicKey),
+        amount,
+        tx: serialized,
+      };
+
+      await api.post("auction/place-bid", reqBody);
+
+      toast.dismiss();
+
+      toast.success("Success!");
+    } catch (error: any) {
+      toast.dismiss();
+      console.log(error);
+
+      if (error.name === "AxiosError") {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong");
+      }
+    }
+  }, [selectedItem, publicKey, signTransaction, amount]);
+
+  const handleBidSpl = useCallback(async () => {
+    try {
+      if (!publicKey || !signTransaction) {
+        return toast.error("Connect your wallet!");
+      }
+
+      if (!selectedItem) {
+        return toast.error("Something went wrong!");
+      }
+
+      const { id, fee, seller, bidTokenMint } = selectedItem;
+
+      const transaction = new Transaction();
+      const mint = new PublicKey(bidTokenMint);
+
+      const mintInfo = await getMint(connection, mint);
+
+      const fromTokenAccount = await getOrCreateAssociatedTokenAccount(
+        publicKey,
+        mint,
+        publicKey
+      );
+
+      const toTokenAccount = await getOrCreateAssociatedTokenAccount(
+        publicKey,
+        mint,
+        new PublicKey(seller)
+      );
+
+      if (toTokenAccount.instruction) {
+        transaction.add(toTokenAccount.instruction);
+      }
+
+      const creatorPercentage = 1 - fee / 1000;
+      const foxPercentage = fee / 1000;
+
+      transaction.add(
+        createTransferInstruction(
+          fromTokenAccount.address,
+          toTokenAccount.address,
+          publicKey,
+          Number(amount) * Math.pow(10, mintInfo.decimals) * creatorPercentage
+        )
+      );
+
+      const feeTokenAccount = await getOrCreateAssociatedTokenAccount(
+        publicKey,
+        mint,
+        new PublicKey(FOX_FEE_WALLET)
+      );
+
+      transaction.add(
+        createTransferInstruction(
+          fromTokenAccount.address,
+          feeTokenAccount.address,
+          publicKey,
+          Number(amount) * Math.pow(10, mintInfo.decimals) * foxPercentage
+        )
+      );
+
+      transaction.feePayer = publicKey;
+      transaction.recentBlockhash = (
+        await connection.getLatestBlockhash()
+      ).blockhash;
+
+      const tx = await signTransaction(transaction);
+
+      const serialized = tx.serialize();
+
+      const reqBody = {
+        auctionId: id,
+        bidder: String(publicKey),
+        amount,
+        tx: serialized,
+      };
+
+      await api.post("auction/place-bid", reqBody);
+
+      toast.dismiss();
+
+      toast.success("Success!");
+    } catch (error: any) {
+      toast.dismiss();
+      if (error.name === "AxiosError") {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong");
+      }
+    }
+  }, [selectedItem, publicKey, signTransaction, amount]);
+
+  return (
+    <dialog
+      id="my_modal_2"
+      className="modal"
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+    >
+      {selectedItem && (
+        <div className="modal-box bg-white border-black border-2 shadow-lg w-11/12 max-w-4xl">
+          <form method="dialog">
+            <button className="btn btn-sm hover:bg-black bg-black text-white btn-square btn-ghost absolute right-2 top-2">
+              ✕
+            </button>
+            <Link
+              href={`/auctions/${selectedItem.id}`}
+              className="text-black text-2xl ml-3 absolute right-14 top-3"
+            >
+              <BsArrowsFullscreen />
+            </Link>
+          </form>
+          <div>
+            <div className="flex items-center">
+              <h3 className="font-bold text-3xl text-black">
+                {selectedItem.name}
+              </h3>
+            </div>
+            <div className="flex items-center text-xl">
+              <span className="text-black font-medium">
+                {selectedItem.collectionName}
+              </span>
+              <span className="text-verified ml-2">
+                <MdVerified />
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-col md:flex-row gap-5">
+            <div
+              className="flex flex-col min-w-7 bg-transparent pb-3 rounded-lg border-transparent relative"
+              style={{
+                backgroundImage: `url(${selectedItem.image})`,
+                backgroundSize: "cover",
+                minWidth: "18rem",
+                minHeight: "18rem",
+              }}
+            />
+            <div className="flex flex-col gap-y-2">
+              <span className="text-2xl text-black">Attributes</span>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2">
+                {selectedItem.attributes.map((attr, index) => (
+                  <div
+                    key={index}
+                    className="bg-white border-2 border-black flex flex-col px-5 py-1 rounded-lg"
+                  >
+                    <span className="text-sm text-black font-bold">
+                      {attr.traitType}
+                    </span>
+                    <span className="text-base text-black">{attr.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col md:flex-row justify-between gap-5 mt-10">
+            <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-10 py-4">
+              <span className="text-black text-lg font-bold">Initial Bid</span>
+              <span className="text-black text-xl">
+                {selectedItem.initialBid} {selectedItem.tokenName}
+              </span>
+
+              <span className="text-black text-lg font-bold">Creator</span>
+              <CopyToClipboard
+                text={selectedItem.seller}
+                onCopy={() => toast.success("Successfully copied to clipboard")}
+              >
+                <span className="text-black text-xl">
+                  {formatWallet(selectedItem.seller)}
+                </span>
+              </CopyToClipboard>
+
+              <span className="text-black text-xl mt-2 font-bold">
+                Make a Bid:
+              </span>
+              <div className="flex gap-2 mt-2">
+                <input
+                  value={amount}
+                  onChange={(e) => setAmount(Number(e.target.value))}
+                  type="number"
+                  className="text-black bg-white border-2 border-black p-2 rounded-lg"
+                />
+                <button
+                  onClick={
+                    selectedItem.tokenName === "SOL" ? handleBid : handleBidSpl
+                  }
+                  className="text-white bg-black px-10 font-bold text-xl rounded-lg"
+                >
+                  BID
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-5 py-4">
+              <div className="flex flex-col items-center justify-between">
+                <span className="text-black text-lg font-bold">
+                  Highest Bids
+                </span>
+                <div className="w-full space-y-2 overflow-scroll max-h-56">
+                  {selectedItem.bids.map((bid, key) => (
+                    <div
+                      key={key}
+                      className="bg-black p-2 rounded-lg flex justify-between w-full"
+                    >
+                      <span>{formatWallet(bid.bidder)}</span>
+                      <span>
+                        {bid.totalAmount} {selectedItem.tokenName}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <form method="dialog" className="modal-backdrop">
+        <button>close</button>
+      </form>
+    </dialog>
+  );
+}

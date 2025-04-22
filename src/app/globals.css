@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+::-webkit-scrollbar {
+  width: 8px;   
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #101b39;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ffffff;     
+  border-radius: 4px;      
+  border: 1px solid #101b39;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f0f0f0;    
+}
+
+body {
+  color: #ffffff;
+  background-size: cover;
+  background-image: url('/bg.png');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* resto do seu CSS… */
+.wallet-adapter-button-trigger {
+  background-color: #ffffff !important;
+  color: #000000;
+  font-weight: 700;
+  outline: none;
+  height: 46px;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 100;
+}
+
+.wallet-adapter-button-trigger:hover {
+  background-color: transparent !important;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+input:invalid {
+  border-color: red !important;
+}
