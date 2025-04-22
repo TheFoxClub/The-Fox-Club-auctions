@@ -77,36 +77,36 @@ export default function Card({
           throw new Error("Invalid signature!");
         }
 
-        await api.post(`raffle/${action}`, {
-          raffleId: id,
+        await api.post(`auction/${action}`, {
+          auctionId: id,
           wallet: publicKey.toString(),
           signature: bs58.encode(signature),
         });
 
-        queryClient.setQueryData<IAuction[]>(["raffles-list"], (oldData) => {
+        queryClient.setQueryData<IAuction[]>(["auctions-list"], (oldData) => {
           if (!oldData) return oldData;
-          return oldData.map((raffle) => {
-            if (raffle.id === id) {
+          return oldData.map((auction) => {
+            if (auction.id === id) {
               if (action === "like") {
-                const alreadyLiked = raffle.likes.includes(
+                const alreadyLiked = auction.likes.includes(
                   publicKey.toString()
                 );
                 return {
-                  ...raffle,
+                  ...auction,
                   likes: alreadyLiked
-                    ? raffle.likes
-                    : [...raffle.likes, publicKey.toString()],
+                    ? auction.likes
+                    : [...auction.likes, publicKey.toString()],
                 };
               } else {
                 return {
-                  ...raffle,
-                  likes: raffle.likes.filter(
+                  ...auction,
+                  likes: auction.likes.filter(
                     (wallet) => wallet !== publicKey.toString()
                   ),
                 };
               }
             }
-            return raffle;
+            return auction;
           });
         });
 
@@ -114,10 +114,10 @@ export default function Card({
           ["profile", publicKey.toString()],
           (oldData: any) => {
             if (!oldData) return oldData;
-            const favouriteRaffles = oldData.favouriteRaffles || [];
+            const favouriteAuctions = oldData.favouriteAuctions || [];
             if (action === "like") {
-              if (!favouriteRaffles.some((r: any) => r.id === id)) {
-                const newRaffle = {
+              if (!favouriteAuctions.some((r: any) => r.id === id)) {
+                const newAuction = {
                   id,
                   collectionName,
                   name,
@@ -130,13 +130,13 @@ export default function Card({
                 };
                 return {
                   ...oldData,
-                  favouriteRaffles: [...favouriteRaffles, newRaffle],
+                  favouriteAuctions: [...favouriteAuctions, newAuction],
                 };
               }
             } else {
               return {
                 ...oldData,
-                favouriteRaffles: favouriteRaffles.filter(
+                favouriteAuctions: favouriteAuctions.filter(
                   (r: any) => r.id !== id
                 ),
               };
@@ -146,7 +146,7 @@ export default function Card({
         );
 
         toast.success(
-          `You ${action === "like" ? "liked" : "unliked"} the raffle!`
+          `You ${action === "like" ? "liked" : "unliked"} the auction!`
         );
       } catch (error) {
         toast.error("Something went wrong!");
