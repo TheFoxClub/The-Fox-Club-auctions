@@ -201,7 +201,7 @@ export default function Profile() {
                 ))}
               </div>
             ) : (
-              renderNotFound("No raffles auctions found.")
+              renderNotFound("No auctions auctions found.")
             )}
           </>
         )}
@@ -256,7 +256,7 @@ export default function Profile() {
                 ))}
               </div>
             ) : (
-              renderNotFound("No raffles auctions found.")
+              renderNotFound("No auctions auctions found.")
             )}
           </>
         )}

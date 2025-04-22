@@ -28,8 +28,3 @@ export interface ISumBid {
   bidder: string;
   totalAmount: number;
 }
-
-export interface IRaffleHistory {
-  wallet: string;
-  amount: number;
-}

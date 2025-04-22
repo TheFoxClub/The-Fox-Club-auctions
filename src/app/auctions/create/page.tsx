@@ -408,7 +408,7 @@ export default function Create() {
           <span>
             <IoIosArrowRoundBack />
           </span>
-          <span>CREATE RAFFLE</span>
+          <span>CREATE AUCTION</span>
         </Link>
         <form
           onSubmit={handleSubmit(onHandleFormSubmit)}
@@ -424,7 +424,7 @@ export default function Create() {
               }}
             >
               <div className="flex flex-col p-4 gap-4 bg-transparent">
-                <span className="text-white">Choose an NFT to raffle</span>
+                <span className="text-white">Choose an NFT to auction</span>
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
@@ -438,7 +438,7 @@ export default function Create() {
             <div className="flex flex-col items-center justify-center bg-black border-2 border-white shadow-lg rounded-lg w-full  h-96">
               <div className="flex flex-col p-4 gap-4">
                 <span className="text-white font-bold">
-                  Choose an NFT to raffle
+                  Choose an NFT to auction
                 </span>
                 <button
                   type="button"
@@ -455,7 +455,7 @@ export default function Create() {
             <div className="flex flex-col border-2 border-white bg-black rounded-lg shadow-lg p-5 gap-2 min-h-96">
               <div className="flex flex-col gap-2">
                 <span className="text-white">
-                  Raffle ends in <span className="text-red-600">*</span>
+                  Auction ends in <span className="text-red-600">*</span>
                 </span>
                 <input
                   type="datetime-local"
@@ -565,7 +565,7 @@ export default function Create() {
                 </div>
                 <div className="collapse-content flex flex-col gap-1 text-white">
                   <p>
-                    1. When you create the raffle, the NFT prize will be
+                    1. When you create the auction, the NFT prize will be
                     transferred from your wallet to our smart contract.
                   </p>
                   <p>
@@ -573,11 +573,11 @@ export default function Create() {
                     ticket sales.
                   </p>
                   <p>
-                    3. It is not possible to edit a raffle once it has been
+                    3. It is not possible to edit a auction once it has been
                     created.
                   </p>
                   <p>
-                    4. It is not possible to cancel a raffle once a ticket has
+                    4. It is not possible to cancel a auction once a ticket has
                     been sold.
                   </p>
                 </div>
@@ -603,7 +603,7 @@ export default function Create() {
                 type="submit"
                 className="bg-white text-black py-2 rounded-lg"
               >
-                Create Raffle
+                Create Auction
               </button>
             </div>
           </div>

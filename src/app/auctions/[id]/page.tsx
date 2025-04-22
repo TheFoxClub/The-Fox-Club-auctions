@@ -11,7 +11,7 @@ import {
 } from "react";
 import { MdVerified } from "react-icons/md";
 import { formatDateDifferenceArray } from "@/utils/formatDateDifference";
-import { IAuction, IRaffleHistory } from "@/types";
+import { IAuction } from "@/types";
 import { formatWallet } from "@/utils/formatWallet";
 import CopyToClipboard from "react-copy-to-clipboard";
 import toast from "react-hot-toast";
@@ -124,14 +124,6 @@ export default function AuctionPage({ params }: { params: { id: string } }) {
                   ))}
                 </div>
               </div>
-              {/* <Buy
-                id={raffle.id}
-                creator={raffle.creator}
-                address={raffle.address}
-                price={raffle.price}
-                type={raffle.type}
-                fee={raffle.fee}
-              /> */}
             </div>
           </div>
         </div>
