@@ -300,24 +300,23 @@ export default function Create() {
         });
 
         const reqBody = {
-          mint: mintAddress,
-          tx: serialized,
-          type: paymentType,
-          address: paymentAddress,
+          seller: publicKey.toString(),
           name: nft.name,
           image: nft.image,
-          collectionName: nft.name,
-          tokenName:
-            paymentType === "SOL"
-              ? "SOL"
-              : tokens.find((token) => token.address === paymentAddress)?.name,
+          nftMint: mintAddress,
+          nftType: nft.type,
+          bidTokenMint: paymentAddress,
           startTime: new Date().toISOString(),
           endTime: new Date(data.endDate).toISOString(),
           initialBid: Number(data.initialBid),
           bidIncrementPercent: Number(bidIncrementPercent),
-          seller: publicKey.toString(),
+          tx: serialized,
+          tokenName:
+            paymentType === "SOL"
+              ? "SOL"
+              : tokens.find((token) => token.address === paymentAddress)?.name,
+          collectionName: nft.name,
           attributes,
-          nftType: nft.type,
           fee,
         };
 
@@ -360,24 +359,23 @@ export default function Create() {
         });
 
         const reqBody = {
-          mint: mintAddress,
-          tx: serialized,
-          type: paymentType,
-          address: paymentAddress,
+          seller: publicKey.toString(),
           name: nft.name,
           image: nft.image,
-          collectionName: nft.name,
-          tokenName:
-            paymentType === "SOL"
-              ? "SOL"
-              : tokens.find((token) => token.address === paymentAddress)?.name,
+          nftMint: mintAddress,
+          nftType: nft.type,
+          bidTokenMint: paymentAddress,
           startTime: new Date().toISOString(),
           endTime: new Date(data.endDate).toISOString(),
           initialBid: Number(data.initialBid),
           bidIncrementPercent: Number(bidIncrementPercent),
-          seller: publicKey.toString(),
+          tx: serialized,
+          tokenName:
+            paymentType === "SOL"
+              ? "SOL"
+              : tokens.find((token) => token.address === paymentAddress)?.name,
+          collectionName: nft.name,
           attributes,
-          nftType: nft.type,
           fee,
         };
 
