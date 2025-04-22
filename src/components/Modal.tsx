@@ -17,15 +17,19 @@ import { connection } from "@/services/web3";
 import { api } from "@/services/api";
 import { createTransferInstruction, getMint } from "@solana/spl-token";
 import { getOrCreateAssociatedTokenAccount } from "@/utils/getOrCreateAssociatedTokenAccount";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 
 interface IModal {
   selectedItem?: IAuction;
   modalRef: any;
+  refetch: (
+    options?: RefetchOptions
+  ) => Promise<QueryObserverResult<IAuction[], Error>>;
 }
 
 const FOX_FEE_WALLET = "AU5EWPtYRoeKFAzb8PTwU6ynTYXqxCmnP137Qzx1ncvd";
 
-export default function Modal({ selectedItem, modalRef }: IModal) {
+export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
   const { publicKey, signTransaction } = useWallet();
   const [amount, setAmount] = useState(1);
 
@@ -94,6 +98,7 @@ export default function Modal({ selectedItem, modalRef }: IModal) {
       await api.post("auction/place-bid", reqBody);
 
       toast.dismiss();
+      await refetch();
 
       toast.success("Success!");
     } catch (error: any) {
@@ -187,6 +192,8 @@ export default function Modal({ selectedItem, modalRef }: IModal) {
       await api.post("auction/place-bid", reqBody);
 
       toast.dismiss();
+
+      await refetch();
 
       toast.success("Success!");
     } catch (error: any) {

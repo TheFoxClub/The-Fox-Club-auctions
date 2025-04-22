@@ -24,6 +24,7 @@ export default function Auctions() {
     data: auctions = [],
     isLoading,
     isError,
+    refetch
   } = useQuery({
     queryKey: ["auctions-list"],
     queryFn: (): Promise<IAuction[]> =>
@@ -101,7 +102,7 @@ export default function Auctions() {
             ))}
         </div>
       </main>
-      <Modal selectedItem={selectedItem} modalRef={modal} />
+      <Modal selectedItem={selectedItem} modalRef={modal} refetch={refetch} />
     </>
   );
 }
