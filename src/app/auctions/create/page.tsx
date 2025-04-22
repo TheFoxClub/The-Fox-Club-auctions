@@ -211,7 +211,7 @@ export default function Create() {
           fee,
         };
 
-        await api.post("raffle", reqBody);
+        await api.post("auction", reqBody);
       } else if (nft.type === "Compressed NFT") {
         const connectionWrapped = new WrapperConnection(
           "https://mainnet.helius-rpc.com/?api-key=90613f30-b108-43b6-a7df-7cfb47118557"
@@ -321,7 +321,7 @@ export default function Create() {
           fee,
         };
 
-        await api.post("raffle", reqBody);
+        await api.post("auction", reqBody);
       } else {
         const umi = createUmi(
           "https://mainnet.helius-rpc.com/?api-key=90613f30-b108-43b6-a7df-7cfb47118557"
@@ -381,7 +381,7 @@ export default function Create() {
           fee,
         };
 
-        await api.post("raffle", reqBody);
+        await api.post("auction", reqBody);
       }
 
       toast.dismiss();
