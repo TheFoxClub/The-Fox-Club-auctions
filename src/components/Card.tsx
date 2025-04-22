@@ -210,10 +210,12 @@ export default function Card({
         <div className="flex text-left justify-between mt-5">
           <div className="flex flex-col">
             <span className="text-base text-gray-200">Bidder</span>
-            {highestBidder && highestBidder.length > 0 && (
+            {highestBidder && highestBidder.length > 0 ? (
               <span className="text-xl text-gray-200">
                 {formatWallet(highestBidder)}
               </span>
+            ) : (
+              <span className="text-xl text-gray-200">None</span>
             )}
           </div>
           <div className="flex flex-col">
