@@ -138,7 +138,7 @@ export default function AuctionPage({ params }: { params: { id: string } }) {
                   {formatWallet(item.bidder)}
                 </span>
               </CopyToClipboard>
-              <span className="text-black">{item.totalAmount} {auction.tokenName}</span>
+              <span className="text-black">{item.amount} {auction.tokenName}</span>
             </div>
           ))}
         </div>
