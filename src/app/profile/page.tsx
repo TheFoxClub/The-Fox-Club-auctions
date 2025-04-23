@@ -16,14 +16,13 @@ interface IProfile {
     balance: number;
   };
   auctionsCreated?: IAuction[];
-  auctionsToWithdraw?: IAuction[];
   favouriteAuctions?: IAuction[];
 }
 
 export default function Profile() {
   const { publicKey, connected, signMessage } = useWallet();
 
-  const [tab, setTab] = useState<"Created" | "Favourite" | "Funds">("Created");
+  const [tab, setTab] = useState<"Created" | "Favourite">("Created");
   const [isLoading, setIsLoading] = useState(false);
 
   const { data: profile, refetch } = useQuery<IProfile>({
@@ -42,52 +41,6 @@ export default function Profile() {
       <p className="text-white text-lg">{message}</p>
     </div>
   );
-
-  const withdrawFunds = async (auctionId: string) => {
-    try {
-      if (!connected || !publicKey) {
-        return toast.error("Connect your wallet.");
-      }
-
-      if (!signMessage) {
-        return toast.error("Wallet does not support message signing!");
-      }
-
-      setIsLoading(true);
-
-      const message = new TextEncoder().encode(
-        `Withdraw bid from ${auctionId}`
-      );
-
-      const signature = await signMessage(message);
-
-      if (!sign.detached.verify(message, signature, publicKey.toBytes())) {
-        throw new Error("Invalid signature!");
-      }
-
-      const reqBody = {
-        auctionId: auctionId,
-        bidder: publicKey.toString(),
-        signature: bs58.encode(signature),
-      };
-
-      toast.loading("Loading...");
-
-      const { data } = await api.post("/auction/withdraw-bid", reqBody);
-
-      setIsLoading(false);
-      await refetch();
-      toast.dismiss();
-      toast.success("Successfully withdrawn!");
-    } catch (error: any) {
-      toast.dismiss();
-      if (error.name === "AxiosError") {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Something went wrong");
-      }
-    }
-  };
 
   const withdrawFundsCreator = async (auctionId: string) => {
     try {
@@ -162,15 +115,6 @@ export default function Profile() {
           >
             Favorite Auctions
           </button>
-
-          <button
-            onClick={() => setTab("Funds")}
-            className={`text-black rounded-lg text-lg font-bold py-1 ${
-              tab === "Funds" ? "bg-black text-white" : ""
-            }`}
-          >
-            Withdraw Funds
-          </button>
         </div>
       </div>
       <div className="w-full">
@@ -201,7 +145,7 @@ export default function Profile() {
                 ))}
               </div>
             ) : (
-              renderNotFound("No auctions auctions found.")
+              renderNotFound("No auctions found.")
             )}
           </>
         )}
@@ -229,34 +173,6 @@ export default function Profile() {
               </div>
             ) : (
               renderNotFound("No favorite auctions found.")
-            )}
-          </>
-        )}
-        {tab === "Funds" && (
-          <>
-            {profile?.auctionsToWithdraw &&
-            profile.auctionsToWithdraw.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 place-items-center">
-                {profile.auctionsToWithdraw.map((item: IAuction) => (
-                  <Card
-                    key={item.id}
-                    id={item.id}
-                    collectionName={item.collectionName}
-                    name={item.name}
-                    imageUrl={item.image}
-                    startTime={item.startTime}
-                    endTime={item.endTime}
-                    tokenName={item.tokenName}
-                    likes={item.likes}
-                    highestBid={item.highestBid}
-                    highestBidder={item.highestBidder}
-                    isWithdraw
-                    callback={() => withdrawFunds(item.id)}
-                  />
-                ))}
-              </div>
-            ) : (
-              renderNotFound("No auctions auctions found.")
             )}
           </>
         )}

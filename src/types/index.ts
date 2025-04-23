@@ -26,5 +26,5 @@ export interface IAuction {
 
 export interface ISumBid {
   bidder: string;
-  totalAmount: number;
+  amount: number;
 }

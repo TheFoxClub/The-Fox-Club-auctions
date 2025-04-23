@@ -6,7 +6,7 @@ import CopyToClipboard from "react-copy-to-clipboard";
 import toast from "react-hot-toast";
 import { formatWallet } from "@/utils/formatWallet";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   LAMPORTS_PER_SOL,
   PublicKey,
@@ -33,6 +33,16 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
   const { publicKey, signTransaction } = useWallet();
   const [amount, setAmount] = useState(1);
 
+  useEffect(() => {
+    if (!selectedItem) return;
+    const { initialBid, highestBid, bidIncrementPercent } = selectedItem;
+    if (highestBid == null) {
+      setAmount(initialBid);
+    } else {
+      setAmount(highestBid * (1 + bidIncrementPercent / 100));
+    }
+  }, [selectedItem]);
+
   const handleBid = useCallback(async () => {
     try {
       if (!publicKey || !signTransaction) {
@@ -43,11 +53,26 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         return toast.error("Something went wrong!");
       }
 
-      const { id, fee, seller } = selectedItem;
+      const {
+        id,
+        fee,
+        highestBid,
+        highestBidder,
+        initialBid,
+        bidIncrementPercent,
+        tokenName,
+      } = selectedItem;
+
+      const requiredMin =
+        highestBid == null
+          ? initialBid
+          : highestBid * (1 + bidIncrementPercent / 100);
+
+      if (amount < requiredMin) {
+        return toast.error(`Minimum bid is ${requiredMin} ${tokenName}`);
+      }
 
       toast.loading("Sending...");
-
-      console.log(selectedItem, amount, fee);
 
       const transaction = new Transaction();
 
@@ -59,16 +84,20 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         foxPercentage,
       });
 
+      // send to vault
       transaction.add(
         SystemProgram.transfer({
           fromPubkey: publicKey,
-          toPubkey: new PublicKey(seller),
+          toPubkey: new PublicKey(
+            process.env.NEXT_PUBLIC_SANSA_PUBLICKEY as string
+          ),
           lamports: Math.floor(
             Number(amount) * LAMPORTS_PER_SOL * creatorPercentage
           ),
         })
       );
 
+      // send fee
       transaction.add(
         SystemProgram.transfer({
           fromPubkey: publicKey,
@@ -79,6 +108,18 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         })
       );
 
+      if (highestBid && highestBidder) {
+        transaction.add(
+          SystemProgram.transfer({
+            fromPubkey: new PublicKey(
+              process.env.NEXT_PUBLIC_SANSA_PUBLICKEY as string
+            ),
+            toPubkey: new PublicKey(highestBidder),
+            lamports: Math.floor(highestBid * LAMPORTS_PER_SOL),
+          })
+        );
+      }
+
       transaction.feePayer = publicKey;
       transaction.recentBlockhash = (
         await connection.getLatestBlockhash()
@@ -86,7 +127,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
 
       const tx = await signTransaction(transaction);
 
-      const serialized = tx.serialize();
+      const serialized = tx.serialize({ requireAllSignatures: false });
 
       const reqBody = {
         auctionId: id,
@@ -123,7 +164,25 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         return toast.error("Something went wrong!");
       }
 
-      const { id, fee, seller, bidTokenMint } = selectedItem;
+      const {
+        id,
+        fee,
+        highestBid,
+        highestBidder,
+        bidTokenMint,
+        initialBid,
+        bidIncrementPercent,
+        tokenName,
+      } = selectedItem;
+
+      const requiredMin =
+        highestBid == null
+          ? initialBid
+          : highestBid * (1 + bidIncrementPercent / 100);
+
+      if (amount < requiredMin) {
+        return toast.error(`Minimum bid is ${requiredMin} ${tokenName}`);
+      }
 
       const transaction = new Transaction();
       const mint = new PublicKey(bidTokenMint);
@@ -139,7 +198,13 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
       const toTokenAccount = await getOrCreateAssociatedTokenAccount(
         publicKey,
         mint,
-        new PublicKey(seller)
+        new PublicKey(process.env.NEXT_PUBLIC_SANSA_PUBLICKEY as string)
+      );
+
+      const highestBidderTokenAccount = await getOrCreateAssociatedTokenAccount(
+        publicKey,
+        mint,
+        new PublicKey(highestBidder)
       );
 
       if (toTokenAccount.instruction) {
@@ -172,6 +237,15 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
           Number(amount) * Math.pow(10, mintInfo.decimals) * foxPercentage
         )
       );
+
+      if (highestBid && highestBidder) {
+        createTransferInstruction(
+          toTokenAccount.address,
+          highestBidderTokenAccount.address,
+          publicKey,
+          Number(highestBid) * Math.pow(10, mintInfo.decimals)
+        );
+      }
 
       transaction.feePayer = publicKey;
       transaction.recentBlockhash = (
@@ -320,7 +394,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
                     >
                       <span>{formatWallet(bid.bidder)}</span>
                       <span>
-                        {bid.totalAmount} {selectedItem.tokenName}
+                        {bid.amount} {selectedItem.tokenName}
                       </span>
                     </div>
                   ))}
