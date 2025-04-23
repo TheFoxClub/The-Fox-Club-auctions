@@ -34,17 +34,15 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
   const [amount, setAmount] = useState(1);
   const [min, setMin] = useState(1);
 
-
   useEffect(() => {
     if (!selectedItem) return;
     const { initialBid, highestBid, bidIncrementPercent } = selectedItem;
     if (highestBid == null) {
       setAmount(initialBid);
-      setMin(initialBid)
+      setMin(initialBid);
     } else {
       setAmount(highestBid * (1 + bidIncrementPercent / 100));
-      setMin(highestBid * (1 + bidIncrementPercent / 100))
-
+      setMin(highestBid * (1 + bidIncrementPercent / 100));
     }
   }, [selectedItem]);
 
@@ -96,9 +94,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
           toPubkey: new PublicKey(
             process.env.NEXT_PUBLIC_SANSA_PUBLICKEY as string
           ),
-          lamports: Math.floor(
-            Number(amount) * LAMPORTS_PER_SOL * creatorPercentage
-          ),
+          lamports: Math.floor(Number(amount) * LAMPORTS_PER_SOL),
         })
       );
 
@@ -107,9 +103,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         SystemProgram.transfer({
           fromPubkey: publicKey,
           toPubkey: new PublicKey(FOX_FEE_WALLET as string),
-          lamports: Math.floor(
-            Number(amount) * LAMPORTS_PER_SOL * foxPercentage
-          ),
+          lamports: Math.floor(0.001 * LAMPORTS_PER_SOL),
         })
       );
 
@@ -241,6 +235,14 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
           publicKey,
           Number(amount) * Math.pow(10, mintInfo.decimals) * foxPercentage
         )
+      );
+
+      transaction.add(
+        SystemProgram.transfer({
+          fromPubkey: publicKey,
+          toPubkey: new PublicKey(FOX_FEE_WALLET as string),
+          lamports: Math.floor(0.001 * LAMPORTS_PER_SOL),
+        })
       );
 
       if (highestBid && highestBidder) {
