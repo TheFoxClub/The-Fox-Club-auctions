@@ -32,14 +32,19 @@ const FOX_FEE_WALLET = "AU5EWPtYRoeKFAzb8PTwU6ynTYXqxCmnP137Qzx1ncvd";
 export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
   const { publicKey, signTransaction } = useWallet();
   const [amount, setAmount] = useState(1);
+  const [min, setMin] = useState(1);
+
 
   useEffect(() => {
     if (!selectedItem) return;
     const { initialBid, highestBid, bidIncrementPercent } = selectedItem;
     if (highestBid == null) {
       setAmount(initialBid);
+      setMin(initialBid)
     } else {
       setAmount(highestBid * (1 + bidIncrementPercent / 100));
+      setMin(highestBid * (1 + bidIncrementPercent / 100))
+
     }
   }, [selectedItem]);
 
@@ -366,6 +371,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
               <div className="flex gap-2 mt-2">
                 <input
                   value={amount}
+                  min={min}
                   onChange={(e) => setAmount(Number(e.target.value))}
                   type="number"
                   className="text-black bg-white border-2 border-black p-2 rounded-lg"
