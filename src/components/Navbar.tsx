@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { CgProfile } from "react-icons/cg";
-
+import { IoTicketOutline } from "react-icons/io5";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,6 +61,16 @@ export default function Navbar() {
           id="navbar-default"
         >
           <ul className="font-medium flex flex-col p-4 md:p-0 gap-2 rounded-lg md:flex-row md:space-x-4 rtl:space-x-reverse md:mt-0">
+            <li>
+              <Link
+                href="https://raffles.thefoxclub.wtf/"
+                className="flex items-center h-[46px] gap-2 text-sm py-1 px-3 rounded-xl md:p-3 md:px-8 text-white border-2 border-white hover:bg-white hover:text-black"
+                aria-current="page"
+              >
+                <IoTicketOutline size={26} />
+                Raffles
+              </Link>
+            </li>
             {connected && (
               <li>
                 <Link
