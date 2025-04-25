@@ -453,7 +453,7 @@ export default function Create() {
             <div className="flex flex-col border-2 border-white bg-black rounded-lg shadow-lg p-5 gap-2 min-h-96">
               <div className="flex flex-col gap-2">
                 <span className="text-white">
-                  Auction ends in <span className="text-red-600">*</span>
+                  Auction ends<span className="text-red-600">*</span>
                 </span>
                 <input
                   type="datetime-local"
