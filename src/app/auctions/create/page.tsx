@@ -567,8 +567,7 @@ export default function Create() {
                     transferred from your wallet to our smart contract.
                   </p>
                   <p>
-                    2. 5% fee for non-holders and 2,5% fees for holders from
-                    ticket sales.
+                    2. 5% fee for non-holders and 2,5% fees for holders from the winning bid.
                   </p>
                   <p>
                     3. It is not possible to edit a auction once it has been
