@@ -56,6 +56,10 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
         return toast.error("Something went wrong!");
       }
 
+      if (selectedItem && new Date() > new Date(selectedItem.endTime)) {
+        return toast.error("Auction has ended");
+      }
+
       const {
         id,
         fee,
@@ -161,6 +165,11 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
 
       if (!selectedItem) {
         return toast.error("Something went wrong!");
+      }
+
+
+      if (selectedItem && new Date() > new Date(selectedItem.endTime)) {
+        return toast.error("Auction has ended");
       }
 
       const {
@@ -309,135 +318,133 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
             },
           }}
         />
-          {selectedItem && (
-            <div className="modal-box bg-white border-black border-2 shadow-lg w-11/12 max-w-4xl">
-              <form method="dialog">
-                <button className="btn btn-sm hover:bg-black bg-black text-white btn-square btn-ghost absolute right-2 top-2">
-                  ✕
-                </button>
-                <Link
-                  href={`/auctions/${selectedItem.id}`}
-                  className="text-black text-2xl ml-3 absolute right-14 top-3"
-                >
-                  <BsArrowsFullscreen />
-                </Link>
-              </form>
-              <div>
-                <div className="flex items-center">
-                  <h3 className="font-bold text-3xl text-black">
-                    {selectedItem.name}
-                  </h3>
-                </div>
-                <div className="flex items-center text-xl">
-                  <span className="text-black font-medium">
-                    {selectedItem.collectionName}
-                  </span>
-                  <span className="text-verified ml-2">
-                    <MdVerified />
-                  </span>
+        {selectedItem && (
+          <div className="modal-box bg-white border-black border-2 shadow-lg w-11/12 max-w-4xl">
+            <form method="dialog">
+              <button className="btn btn-sm hover:bg-black bg-black text-white btn-square btn-ghost absolute right-2 top-2">
+                ✕
+              </button>
+              <Link
+                href={`/auctions/${selectedItem.id}`}
+                className="text-black text-2xl ml-3 absolute right-14 top-3"
+              >
+                <BsArrowsFullscreen />
+              </Link>
+            </form>
+            <div>
+              <div className="flex items-center">
+                <h3 className="font-bold text-3xl text-black">
+                  {selectedItem.name}
+                </h3>
+              </div>
+              <div className="flex items-center text-xl">
+                <span className="text-black font-medium">
+                  {selectedItem.collectionName}
+                </span>
+                <span className="text-verified ml-2">
+                  <MdVerified />
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col md:flex-row gap-5">
+              <div
+                className="flex flex-col min-w-7 bg-transparent pb-3 rounded-lg border-transparent relative"
+                style={{
+                  backgroundImage: `url(${selectedItem.image})`,
+                  backgroundSize: "cover",
+                  minWidth: "18rem",
+                  minHeight: "18rem",
+                }}
+              />
+              <div className="flex flex-col gap-y-2">
+                <span className="text-2xl text-black">Attributes</span>
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2">
+                  {selectedItem.attributes.map((attr, index) => (
+                    <div
+                      key={index}
+                      className="bg-white border-2 border-black flex flex-col px-5 py-1 rounded-lg"
+                    >
+                      <span className="text-sm text-black font-bold">
+                        {attr.traitType}
+                      </span>
+                      <span className="text-base text-black">{attr.value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <div className="flex flex-col md:flex-row gap-5">
-                <div
-                  className="flex flex-col min-w-7 bg-transparent pb-3 rounded-lg border-transparent relative"
-                  style={{
-                    backgroundImage: `url(${selectedItem.image})`,
-                    backgroundSize: "cover",
-                    minWidth: "18rem",
-                    minHeight: "18rem",
-                  }}
-                />
-                <div className="flex flex-col gap-y-2">
-                  <span className="text-2xl text-black">Attributes</span>
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2">
-                    {selectedItem.attributes.map((attr, index) => (
+            </div>
+            <div className="flex flex-col md:flex-row justify-between gap-5 mt-10">
+              <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-10 py-4">
+                <span className="text-black text-lg font-bold">
+                  Initial Bid
+                </span>
+                <span className="text-black text-xl">
+                  {selectedItem.initialBid} {selectedItem.tokenName}
+                </span>
+
+                <span className="text-black text-lg font-bold">Creator</span>
+                <CopyToClipboard
+                  text={selectedItem.seller}
+                  onCopy={() =>
+                    toast.success("Successfully copied to clipboard")
+                  }
+                >
+                  <span className="text-black text-xl">
+                    {formatWallet(selectedItem.seller)}
+                  </span>
+                </CopyToClipboard>
+
+                <span className="text-black text-xl mt-2 font-bold">
+                  Make a Bid:
+                </span>
+                <div className="flex gap-2 mt-2">
+                  <input
+                    value={amount}
+                    min={min}
+                    onChange={(e) => setAmount(e.target.value)}
+                    pattern="^[0-9]+([,.][0-9]+)?$"
+                    type="text"
+                    className="text-black bg-white border-2 border-black p-2 rounded-lg"
+                  />
+                  <button
+                    onClick={
+                      selectedItem.tokenName === "SOL"
+                        ? handleBid
+                        : handleBidSpl
+                    }
+                    className="text-white bg-black px-10 font-bold text-xl rounded-lg"
+                  >
+                    BID
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-5 py-4">
+                <div className="flex flex-col items-center justify-between">
+                  <span className="text-black text-lg font-bold">
+                    Highest Bids
+                  </span>
+                  <div className="w-full space-y-2 overflow-scroll max-h-56">
+                    {selectedItem.bids.map((bid, key) => (
                       <div
-                        key={index}
-                        className="bg-white border-2 border-black flex flex-col px-5 py-1 rounded-lg"
+                        key={key}
+                        className="bg-black p-2 rounded-lg flex justify-between w-full"
                       >
-                        <span className="text-sm text-black font-bold">
-                          {attr.traitType}
-                        </span>
-                        <span className="text-base text-black">
-                          {attr.value}
+                        <span>{formatWallet(bid.bidder)}</span>
+                        <span>
+                          {bid.amount} {selectedItem.tokenName}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col md:flex-row justify-between gap-5 mt-10">
-                <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-10 py-4">
-                  <span className="text-black text-lg font-bold">
-                    Initial Bid
-                  </span>
-                  <span className="text-black text-xl">
-                    {selectedItem.initialBid} {selectedItem.tokenName}
-                  </span>
-
-                  <span className="text-black text-lg font-bold">Creator</span>
-                  <CopyToClipboard
-                    text={selectedItem.seller}
-                    onCopy={() =>
-                      toast.success("Successfully copied to clipboard")
-                    }
-                  >
-                    <span className="text-black text-xl">
-                      {formatWallet(selectedItem.seller)}
-                    </span>
-                  </CopyToClipboard>
-
-                  <span className="text-black text-xl mt-2 font-bold">
-                    Make a Bid:
-                  </span>
-                  <div className="flex gap-2 mt-2">
-                    <input
-                      value={amount}
-                      min={min}
-                      onChange={(e) => setAmount(e.target.value)}
-                      pattern="^[0-9]+([,.][0-9]+)?$"
-                      type="text"
-                      className="text-black bg-white border-2 border-black p-2 rounded-lg"
-                    />
-                    <button
-                      onClick={
-                        selectedItem.tokenName === "SOL"
-                          ? handleBid
-                          : handleBidSpl
-                      }
-                      className="text-white bg-black px-10 font-bold text-xl rounded-lg"
-                    >
-                      BID
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-col border-2 border-black w-full rounded-lg px-5 lg:px-5 py-4">
-                  <div className="flex flex-col items-center justify-between">
-                    <span className="text-black text-lg font-bold">
-                      Highest Bids
-                    </span>
-                    <div className="w-full space-y-2 overflow-scroll max-h-56">
-                      {selectedItem.bids.map((bid, key) => (
-                        <div
-                          key={key}
-                          className="bg-black p-2 rounded-lg flex justify-between w-full"
-                        >
-                          <span>{formatWallet(bid.bidder)}</span>
-                          <span>
-                            {bid.amount} {selectedItem.tokenName}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
-          )}
-          <form method="dialog" className="modal-backdrop">
-            <button>close</button>
-          </form>
+          </div>
+        )}
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
       </dialog>
     </>
   );
