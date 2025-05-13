@@ -567,7 +567,8 @@ export default function Create() {
                     transferred from your wallet to our smart contract.
                   </p>
                   <p>
-                    2. 5% fee for non-holders and 2,5% fees for holders from the winning bid.
+                    2. 5% fee for non-holders and 2,5% fees for holders from the
+                    winning bid.
                   </p>
                   <p>
                     3. It is not possible to edit a auction once it has been
@@ -577,6 +578,7 @@ export default function Create() {
                     4. It is not possible to cancel a auction once a ticket has
                     been sold.
                   </p>
+                  <p>5. A fee of 0.001 is applied to each transaction.</p>
                 </div>
                 <label className="cursor-pointer label justify-start gap-3">
                   <input
