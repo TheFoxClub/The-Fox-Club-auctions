@@ -222,7 +222,7 @@ export default function Card({
             <span className="text-base text-gray-200">Highest Bid</span>
             {highestBid ? (
               <span className="text-xl text-gray-200">
-                {highestBid} {tokenName}
+                {highestBid.toFixed(3)} {tokenName}
               </span>
             ) : (
               <span className="text-xl text-gray-200">0</span>

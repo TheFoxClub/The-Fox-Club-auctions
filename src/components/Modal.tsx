@@ -432,7 +432,7 @@ export default function Modal({ selectedItem, modalRef, refetch }: IModal) {
                       >
                         <span>{formatWallet(bid.bidder)}</span>
                         <span>
-                          {bid.amount} {selectedItem.tokenName}
+                          {bid.amount.toFixed(3)} {selectedItem.tokenName}
                         </span>
                       </div>
                     ))}
