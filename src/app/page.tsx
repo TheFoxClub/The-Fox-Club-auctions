@@ -56,7 +56,7 @@ export default function Auctions() {
         <div className="w-full flex justify-center">
           <h1 className="text-7xl">LIVE AUCTIONS</h1>
         </div>
-        <div className="lg:gap-x-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-8 mt-10 items-start justify-center pb-5">
+        <div className="lg:gap-x-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 mt-10 items-start justify-center pb-5">
           {auctions
             .filter((auction) => new Date() < new Date(auction.endTime))
             .reverse()
@@ -80,7 +80,7 @@ export default function Auctions() {
         <div className="w-full flex justify-center">
           <h1 className="text-7xl">ENDED AUCTIONS</h1>
         </div>
-        <div className="lg:gap-x-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-8 mt-10 items-start justify-center pb-5">
+        <div className="lg:gap-x-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 mt-10 items-start justify-center pb-5">
           {[...auctions]
             .filter((auction) => new Date() > new Date(auction.endTime))
             .reverse()
