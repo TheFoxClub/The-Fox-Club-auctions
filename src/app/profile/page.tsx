@@ -66,13 +66,13 @@ export default function Profile() {
 
       const reqBody = {
         auctionId: auctionId,
-        bidder: publicKey.toString(),
+        creator: publicKey.toString(),
         signature: bs58.encode(signature),
       };
 
       toast.loading("Loading...");
 
-      const { data } = await api.post("/auction/withdraw-bid", reqBody);
+      const { data } = await api.post("/auction/withdraw-creator", reqBody);
 
       setIsLoading(false);
       await refetch();
