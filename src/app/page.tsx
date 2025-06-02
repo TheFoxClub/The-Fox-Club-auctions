@@ -73,7 +73,7 @@ export default function Auctions() {
               onClick={() => setTab("past")}
               className={`${tab === "past" ? active : inactive}`}
             >
-              Past Raffles
+              Past Auctions
             </a>
           </li>
         </ul>
